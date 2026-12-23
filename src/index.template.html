@@ -21,7 +21,7 @@
   <link rel="stylesheet" href="css/styles.css?v={{css_styles_v}}">
   <script type="application/ld+json">{{jsonld}}</script>
 </head>
-<body id="top" data-whatsapp="{{link_whatsapp}}">
+<body id="top">
   <a class="skip-link" href="#main">Перейти к содержанию</a>
 
   <svg class="svg-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="0" height="0" focusable="false">
@@ -176,7 +176,7 @@
         </div>
         <figure class="heritage__media media-reveal">
           <img src="assets/photos/03-classic-cars-in-workshop.jpg?v={{photo03_v}}" width="2000" height="1124" alt="Классические автомобили в мастерской, один поднят на подъёмнике" loading="lazy" decoding="async">
-          <figcaption><span>Heritage Garage</span><strong>ВАЗ · ГАЗ · кастом</strong></figcaption>
+          <figcaption><span>КЛАССИКА И КАСТОМ</span><strong>ВАЗ · ГАЗ · кастом</strong></figcaption>
         </figure>
       </div>
     </section>
@@ -445,7 +445,7 @@
       <div class="modal__head">
         <span class="modal__eyebrow">{{brand_name}} · запись</span>
         <h2 id="bookingTitle">Записаться в бокс</h2>
-        <p>Оставьте имя и телефон. Откроем WhatsApp с готовым сообщением - останется проверить текст и отправить его в чат.</p>
+        <p>Оставьте имя и телефон. Мастер свяжется с вами, уточнит детали и предложит удобное время визита.</p>
       </div>
       <form class="booking-form" id="bookingForm" novalidate>
         <div class="form-row">
@@ -482,13 +482,28 @@
           <strong>{{brand_legal_name}}</strong> · УНП {{brand_unp}} · {{brand_owner}}
         </div>
         <button class="btn btn--primary btn--wide" id="bookingSubmit" type="submit">
-          Отправить в WhatsApp
+          Отправить заявку
           <svg class="icon" aria-hidden="true"><use href="#icon-arrow-right"></use></svg>
         </button>
-        <p class="form-note">Сообщение откроется в WhatsApp. Проверьте его перед отправкой.</p>
+        <p class="form-note">Заявка ни к чему не обязывает. Свяжемся с вами, чтобы согласовать работы и время.</p>
         <div class="form-status" id="formStatus" role="status" aria-live="polite"></div>
-        <a class="form-fallback" id="whatsappFallback" href="#" target="_blank" rel="noopener noreferrer" hidden>Открыть WhatsApp вручную</a>
       </form>
+      <div class="booking-success" id="bookingSuccess" role="status" aria-live="polite" aria-labelledby="bookingSuccessTitle" tabindex="-1" hidden>
+        <span class="booking-success__icon" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="#icon-check"></use></svg></span>
+        <h3 id="bookingSuccessTitle">Заявка отправлена</h3>
+        <p id="bookingSuccessText">Спасибо! Мастер свяжется с вами по указанному телефону.</p>
+        <div class="booking-success__actions">
+          <a class="btn btn--primary" href="{{link_telegram}}" target="_blank" rel="noopener noreferrer">
+            <svg class="icon" aria-hidden="true"><use href="#icon-telegram"></use></svg>
+            Написать в Telegram
+          </a>
+          <a class="btn btn--outline-dark" href="{{link_viber}}" target="_blank" rel="noopener noreferrer">
+            <svg class="icon" aria-hidden="true"><use href="#icon-viber"></use></svg>
+            Написать в Viber
+          </a>
+          <a class="booking-success__call" href="tel:{{phone_main_tel}}" aria-label="Позвонить в Classic Garage по номеру {{phone_main_display}}">Позвонить: {{phone_main_display}}</a>
+        </div>
+      </div>
     </div>
   </dialog>
 
@@ -512,7 +527,7 @@
         <h3>3. Цели и правовое основание</h3>
         <p>Данные используются, чтобы связаться с вами, проконсультировать, согласовать запись и объём работ. Правовое основание - согласие субъекта персональных данных, а также необходимость совершить действия для заключения или исполнения договора по вашему запросу.</p>
         <h3>4. Как передаются данные из формы</h3>
-        <p>Сайт не сохраняет содержимое формы на собственном сервере. После нажатия кнопки браузер открывает WhatsApp с подготовленным черновиком сообщения. Отправляя его, вы передаёте указанные сведения через сервис WhatsApp; дальнейшая обработка происходит по правилам этого сервиса.</p>
+        <p>Сайт не сохраняет содержимое формы на собственном сервере. Для уточнения деталей вы можете перейти в Telegram или Viber либо позвонить по номеру, указанному на сайте. Передавая сведения через эти сервисы, вы соглашаетесь с правилами обработки данных соответствующих сервисов.</p>
         <p>Оператор не продаёт данные и не раскрывает их иным лицам, кроме случаев, предусмотренных законодательством Республики Беларусь или необходимых для исполнения обращения пользователя.</p>
         <h3>5. Срок хранения и защита</h3>
         <p>Персональные данные хранятся не дольше, чем это необходимо для достижения целей обработки, либо до отзыва согласия, если иной срок не требуется по закону. Доступ к обращениям ограничен уполномоченными лицами; применяются организационные и технические меры для защиты информации от неправомерного доступа, изменения и раскрытия.</p>

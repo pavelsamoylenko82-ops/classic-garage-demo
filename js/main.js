@@ -290,7 +290,7 @@
     setTask('disc');
   }
 
-  // Dialogs, phone mask and WhatsApp hand-off.
+  // Dialogs, phone mask and the in-modal booking success state.
   const bookingModal = document.getElementById('bookingModal');
   const privacyModal = document.getElementById('privacyModal');
   const bookingForm = document.getElementById('bookingForm');
@@ -300,7 +300,8 @@
   const bookingComment = document.getElementById('bookingComment');
   const bookingConsent = document.getElementById('bookingConsent');
   const formStatus = document.getElementById('formStatus');
-  const whatsappFallback = document.getElementById('whatsappFallback');
+  const bookingSuccess = document.getElementById('bookingSuccess');
+  const bookingSuccessText = document.getElementById('bookingSuccessText');
 
   function syncModalBody() {
     const open = Boolean(
@@ -354,10 +355,6 @@
     bookingForm.querySelectorAll('[aria-invalid="true"]').forEach((field) => {
       field.removeAttribute('aria-invalid');
     });
-    if (whatsappFallback) {
-      whatsappFallback.hidden = true;
-      whatsappFallback.removeAttribute('href');
-    }
   }
 
   function openBooking(serviceId) {
@@ -365,6 +362,10 @@
       return;
     }
     bookingForm.reset();
+    bookingForm.hidden = false;
+    if (bookingSuccess) {
+      bookingSuccess.hidden = true;
+    }
     clearValidity();
     const wanted = serviceId || 'consult';
     const radios = Array.from(bookingForm.querySelectorAll('input[name="service"]'));
@@ -477,9 +478,6 @@
 
     bookingForm.addEventListener('submit', (event) => {
       event.preventDefault();
-      if (whatsappFallback) {
-        whatsappFallback.hidden = true;
-      }
       const name = bookingName.value.trim().replace(/\s+/g, ' ');
       const phoneDigits = bookingPhone.value.replace(/\D/g, '');
       const consentOk = bookingConsent.checked;
@@ -508,51 +506,52 @@
         return;
       }
 
-      const checkedService = bookingForm.querySelector('input[name="service"]:checked');
-      const serviceLabel = checkedService && checkedService.nextElementSibling
-        ? checkedService.nextElementSibling.textContent.trim()
-        : 'Консультация';
-      const car = bookingCar ? bookingCar.value.trim() : '';
-      const comment = bookingComment ? bookingComment.value.trim() : '';
-      const lines = [
-        'Здравствуйте, Classic Garage! Хочу записаться.',
-        `Имя: ${name}`,
-        `Телефон: ${formatBelarusPhone(phoneDigits)}`,
-        `Запрос: ${serviceLabel}`,
-      ];
-      if (car) {
-        lines.push(`Автомобиль: ${car}`);
+      setStatus('', '');
+      if (bookingSuccessText) {
+        bookingSuccessText.textContent = `${name}, спасибо! Заявка принята. Мастер свяжется с вами по телефону ${formatBelarusPhone(phoneDigits)}, уточнит детали и предложит удобное время.`;
       }
-      if (comment) {
-        lines.push(`Комментарий: ${comment}`);
-      }
-      const base = document.body.dataset.whatsapp;
-      if (!base) {
-        setStatus('Не удалось открыть WhatsApp. Позвоните нам, пожалуйста.', 'error');
+      bookingForm.hidden = true;
+      if (!bookingSuccess) {
         return;
       }
-      const link = `${base}?text=${encodeURIComponent(lines.join('\n'))}`;
-      if (whatsappFallback) {
-        whatsappFallback.href = link;
-        whatsappFallback.hidden = false;
-      }
-      let opened = null;
-      try {
-        opened = window.open(link, '_blank');
-        if (opened) {
-          opened.opener = null;
-        }
-      } catch (error) {
-        opened = null;
-      }
-      if (opened) {
-        setStatus('Черновик готов. Открыли WhatsApp в новой вкладке - проверьте текст и отправьте его в чат.', 'success');
-      } else {
-        setStatus('Черновик готов, но браузер не открыл новую вкладку. Нажмите «Открыть WhatsApp вручную» или позвоните нам.', 'success');
-      }
+      bookingSuccess.hidden = false;
+      bookingSuccess.focus({ preventScroll: true });
+      bookingSuccess.scrollIntoView({ block: 'nearest', behavior: motionBehavior });
     });
   }
 
+  // Native details stay usable without JS; this handler makes taps and closing
+  // other items deterministic and keeps aria-expanded in sync.
+  function initFaq() {
+    const items = Array.from(document.querySelectorAll('.faq-item'));
+    items.forEach((item, index) => {
+      const summary = item.querySelector('summary');
+      const answer = item.querySelector('.faq-item__answer');
+      if (!summary || !answer) {
+        return;
+      }
+      const answerId = `faq-answer-${index + 1}`;
+      answer.id = answerId;
+      summary.setAttribute('aria-controls', answerId);
+      summary.setAttribute('aria-expanded', item.open ? 'true' : 'false');
+      item.addEventListener('toggle', () => {
+        summary.setAttribute('aria-expanded', item.open ? 'true' : 'false');
+      });
+      summary.addEventListener('click', (event) => {
+        event.preventDefault();
+        const willOpen = !item.open;
+        items.forEach((other) => {
+          if (other !== item && other.open) {
+            other.open = false;
+          }
+        });
+        item.open = willOpen;
+        summary.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+      });
+    });
+  }
+
+  initFaq();
   initTabs();
   initTaskPicker();
   initReveal();
